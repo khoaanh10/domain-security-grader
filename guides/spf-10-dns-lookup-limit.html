@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fixing the SPF 10-DNS-Lookup Limit (RFC 7208 PermError) — Domain Security Grader</title>
+  <meta name="description" content="Diagnose hidden nested SPF includes, eliminate wasted a/mx/ptr lookups, and resolve RFC 7208 PermError delivery failures.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/spf-10-dns-lookup-limit.html">
+  <meta property="og:title" content="Fixing the SPF 10-DNS-Lookup Limit (RFC 7208 PermError)">
+  <meta property="og:description" content="Diagnose hidden nested SPF includes, eliminate wasted a/mx/ptr lookups, and resolve RFC 7208 PermError delivery failures.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/spf-10-dns-lookup-limit.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "Fixing the SPF 10-DNS-Lookup Limit (RFC 7208 PermError)",
+            "description": "Diagnose hidden nested SPF includes, eliminate wasted a/mx/ptr lookups, and resolve RFC 7208 PermError delivery failures.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/spf-10-dns-lookup-limit.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Do ip4 and ip6 mechanisms count toward the 10-lookup SPF limit?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Literal ip4 and ip6 CIDR blocks require zero DNS queries and consume 0 of your 10 lookups."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Should my SPF record end with -all or ~all?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "-all (HardFail) gives strict rejection signals and earns maximum posture points. When pairing with DMARC p=reject, either -all or ~all works, though -all eliminates ambiguity."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">SPF Architecture</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">6 min read</span>
+      </div>
+      <h1>Fixing the SPF 10-DNS-Lookup Limit (RFC 7208 PermError)</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Diagnose hidden nested SPF includes, eliminate wasted a/mx/ptr lookups, and resolve RFC 7208 PermError delivery failures.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>How RFC 7208 Counts Your 10 DNS Lookups</h2>
+<p>RFC 7208 Section 4.6.4 limits SPF evaluation to <strong>10 mechanisms that trigger DNS queries</strong>: <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, and <code>redirect</code>. Crucially, every nested <code>include</code> inside your vendors' SPF records counts toward the exact same budget of 10.</p><p>For example, a single <code>include:spf.protection.outlook.com</code> consumes 2–3 lookups, and adding Salesforce, HubSpot, Zendesk, and Marketo quickly pushes domains to 13+ lookups—causing receiving servers to return <code>SPF PermError</code>.</p>
+<h2>5 Ways to Reclaim Lookup Budget Without Fragile Manual IP Lists</h2>
+<ul><li><strong>Remove redundant <code>a</code> and <code>mx</code> tokens</strong> if your web server or inbound MX filter never sends outbound mail.</li><li><strong>Never use <code>ptr</code></strong>—it is deprecated by RFC 7208 and slow.</li><li><strong>Isolate marketing &amp; ticketing tools onto dedicated subdomains</strong> (e.g. <code>mail.yourcompany.io</code> or <code>support.yourcompany.io</code>), each receiving its own fresh 10-lookup budget.</li><li><strong>Deduplicate overlapping cloud relays</strong> (for instance, avoid listing both <code>_spf.google.com</code> and individual <code>_netblocks.google.com</code>).</li><li><strong>Consolidate multiple SPF TXT records</strong> into a single record; publishing two <code>v=spf1</code> TXT entries immediately triggers a PermError.</li></ul><pre>Host: @
+Type: TXT
+Value: v=spf1 include:_spf.google.com include:amazonses.com -all</pre>
+<h2>Why Automated Lookup Audits Beat Guesswork</h2>
+<p>Every time a vendor adds a regional cluster inside their SPF tree, your effective lookup count rises silently. Check your apex lookup count immediately using our <a href='../'>Live Domain Security Grader</a> or batch-audit 50,000 vendor/prospect domains via the Apify Bulk Security Actor.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Do ip4 and ip6 mechanisms count toward the 10-lookup SPF limit?</h3><p>No. Literal ip4 and ip6 CIDR blocks require zero DNS queries and consume 0 of your 10 lookups.</p></div>
+<div class="faq-item"><h3>Should my SPF record end with -all or ~all?</h3><p>-all (HardFail) gives strict rejection signals and earns maximum posture points. When pairing with DMARC p=reject, either -all or ~all works, though -all eliminates ambiguity.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

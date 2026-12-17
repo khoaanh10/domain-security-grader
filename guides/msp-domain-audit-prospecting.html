@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MSP Domain Security Prospecting: Turning Missing DMARC into Pipeline — Domain Security Grader</title>
+  <meta name="description" content="How MSPs and vCISOs audit local business and B2B prospect domains at scale to deliver instant A–F security scorecards that convert into retainers.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/msp-domain-audit-prospecting.html">
+  <meta property="og:title" content="MSP Domain Security Prospecting: Turning Missing DMARC into Pipeline">
+  <meta property="og:description" content="How MSPs and vCISOs audit local business and B2B prospect domains at scale to deliver instant A–F security scorecards that convert into retainers.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/msp-domain-audit-prospecting.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "MSP Domain Security Prospecting: Turning Missing DMARC into Pipeline",
+            "description": "How MSPs and vCISOs audit local business and B2B prospect domains at scale to deliver instant A\u2013F security scorecards that convert into retainers.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/msp-domain-audit-prospecting.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Why can't I scan 10,000 prospect domains directly inside a browser tab?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Public DNS-over-HTTPS resolvers and TLD RDAP servers throttle high-volume browser bursts and enforce CORS restrictions. The Apify cloud actor distributes queries cleanly with full WHOIS/RDAP support at $1.50 per 1,000 domains."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is checking public DNS and RDAP records legal for prospecting?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. DNS (MX, TXT, DMARC, CAA) and RDAP registration metadata are public internet directory records queried by every mail server worldwide."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">MSP &amp; MSSP Growth</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">6 min read</span>
+      </div>
+      <h1>MSP Domain Security Prospecting: Turning Missing DMARC into Pipeline</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">How MSPs and vCISOs audit local business and B2B prospect domains at scale to deliver instant A–F security scorecards that convert into retainers.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Why Domain Security Audits Convert 4x Better Than Generic Cold Emails</h2>
+<p>Most cold security pitches fail because they sound identical. When an MSP sends a prospect a concrete, verifiable scorecard showing <em>"Your domain currently scores D (42/100): missing DMARC allows any attacker to spoof your CFO on Microsoft 365"</em>, buyers immediately recognize real diagnostic value.</p>
+<h2>Automated MSP Lead Enrichment Workflow (1,000–50,000 Domains)</h2>
+<ol><li><strong>Export Target Account Domains:</strong> Pull local SMB, healthcare, legal, or SaaS firmographic lists into CSV/JSON or n8n.</li><li><strong>Bulk Enrich via API ($1.50 / 1,000 domains):</strong> Call the <a href='https://apify.com/murmuring_booth/domain-whois-dns-security' target='_blank' rel='noopener noreferrer'>Domain WHOIS &amp; DNS Security Actor</a> to retrieve live MX provider (Microsoft 365 vs Google Workspace), SPF flaws (<code>+all</code>, &gt;10 lookups), missing DMARC, missing CAA, and registrar expiration dates.</li><li><strong>Filter High-Intent Vulnerable Leads:</strong> Segment companies running Microsoft 365 or Google Workspace that still have Grade D/F (<code>p=none</code> or missing DMARC).</li><li><strong>Attach 1-Click PDF Executive Scorecard:</strong> Open the prospect domain in <a href='../'>Domain Security Grader</a> and click <em>Print / Save PDF Scorecard</em> to attach a crisp executive report to your discovery call invite.</li></ol>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Why can't I scan 10,000 prospect domains directly inside a browser tab?</h3><p>Public DNS-over-HTTPS resolvers and TLD RDAP servers throttle high-volume browser bursts and enforce CORS restrictions. The Apify cloud actor distributes queries cleanly with full WHOIS/RDAP support at $1.50 per 1,000 domains.</p></div>
+<div class="faq-item"><h3>Is checking public DNS and RDAP records legal for prospecting?</h3><p>Yes. DNS (MX, TXT, DMARC, CAA) and RDAP registration metadata are public internet directory records queried by every mail server worldwide.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

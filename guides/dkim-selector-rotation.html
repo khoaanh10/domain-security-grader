@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DKIM Selector Rotation: 2048-Bit Key Upgrades for Google &amp; M365 — Domain Security Grader</title>
+  <meta name="description" content="Rotate DKIM keys cleanly across Google Workspace, Microsoft 365, and transactional APIs like Resend and AWS SES without downtime.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/dkim-selector-rotation.html">
+  <meta property="og:title" content="DKIM Selector Rotation: 2048-Bit Key Upgrades for Google &amp; M365">
+  <meta property="og:description" content="Rotate DKIM keys cleanly across Google Workspace, Microsoft 365, and transactional APIs like Resend and AWS SES without downtime.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/dkim-selector-rotation.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "DKIM Selector Rotation: 2048-Bit Key Upgrades for Google & M365",
+            "description": "Rotate DKIM keys cleanly across Google Workspace, Microsoft 365, and transactional APIs like Resend and AWS SES without downtime.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/dkim-selector-rotation.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Can I publish multiple active DKIM selectors simultaneously on one domain?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. Every selector lives under its own unique subdomain (<selector>._domainkey.domain), allowing Google Workspace, Resend, and Postmark to sign concurrently."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What does an empty p= tag in a DKIM record mean?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "An empty p= value explicitly revokes that DKIM selector per RFC 6376, instructing verifiers to treat signatures using that selector as invalid."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">Cryptographic Auth</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">6 min read</span>
+      </div>
+      <h1>DKIM Selector Rotation: 2048-Bit Key Upgrades for Google &amp; M365</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Rotate DKIM keys cleanly across Google Workspace, Microsoft 365, and transactional APIs like Resend and AWS SES without downtime.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Why 1024-Bit Static DKIM Keys Need Periodic Rotation</h2>
+<p>DKIM binds an RSA or Ed25519 cryptographic signature to message headers and body hashes. Leaving a 1024-bit RSA key unrotated for years increases factorization exposure and violates modern SOC 2 / ISO 27001 cryptographic hygiene controls.</p>
+<h2>Zero-Downtime Selector Rotation Playbook</h2>
+<ol><li><strong>Publish the New Selector First:</strong> Create a second selector (for example <code>google2026._domainkey</code> or Microsoft's <code>selector2._domainkey</code> CNAME) with a 2048-bit key and wait 24 hours for global DNS TTL propagation.</li><li><strong>Verify Live Resolution:</strong> Confirm both the TXT public key and CNAME target resolve cleanly via DNS-over-HTTPS.</li><li><strong>Switch Active Signing:</strong> Flip outbound signing inside Google Admin, Microsoft Defender, or your MTA to the new selector.</li><li><strong>Wait 7 Days Before Revoking Old Key:</strong> In-flight queued emails and delayed bounces still validate against the prior selector; once drained, remove or empty <code>p=</code> on the retired selector.</li></ol><pre>;; Microsoft 365 Dual-Selector CNAME Pattern
+selector1._domainkey  CNAME  selector1-yourcompany-io._domainkey.yourcompany.onmicrosoft.com.
+selector2._domainkey  CNAME  selector2-yourcompany-io._domainkey.yourcompany.onmicrosoft.com.</pre>
+<h2>Why CNAME Delegation Simplifies Rotation</h2>
+<p>Providers like Microsoft 365, AWS SES, and SendGrid use <code>CNAME</code> records under <code>_domainkey</code> so key material can rotate automatically on the provider side without touching your DNS zone again.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Can I publish multiple active DKIM selectors simultaneously on one domain?</h3><p>Yes. Every selector lives under its own unique subdomain (&lt;selector&gt;._domainkey.domain), allowing Google Workspace, Resend, and Postmark to sign concurrently.</p></div>
+<div class="faq-item"><h3>What does an empty p= tag in a DKIM record mean?</h3><p>An empty p= value explicitly revokes that DKIM selector per RFC 6376, instructing verifiers to treat signatures using that selector as invalid.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

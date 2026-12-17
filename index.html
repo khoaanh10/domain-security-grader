@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain Security Grader (A+–F) — Live SPF, DMARC, DKIM, CAA &amp; Deliverability Audit</title>
+  <meta name="description" content="Instant 100% browser-side Domain Security & Email Deliverability Grader. Audit live SPF, DMARC, DKIM selectors, CAA, MX, DNSSEC, and RDAP via Google DNS-over-HTTPS and generate copy-paste DNS remediation.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/">
+  <meta property="og:title" content="Domain Security Grader — Instant Live SPF, DMARC, DKIM &amp; CAA Audit (A+–F)">
+  <meta property="og:description" content="Check domain spoofing exposure, email provider classification, and exact DNS remediation records directly in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Domain Security Grader",
+        "url": "https://khoaanh10.github.io/domain-security-grader/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Zero-backend browser-side DNS-over-HTTPS and RDAP domain security grader for SPF, DMARC, DKIM, CAA, and MX posture.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does Domain Security Grader audit domains without a backend server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "answerType": "Answer",
+              "text": "Every check runs directly in your browser against Google DNS-over-HTTPS (dns.google/resolve) and public RDAP endpoints, querying live MX, TXT (SPF), _dmarc, six common DKIM selectors, CAA, NS, and A records."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes a domain earn an A+ Security Grade?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "answerType": "Answer",
+              "text": "An A+ grade requires an enforced DMARC p=reject policy, a valid SPF record within the 10-lookup limit, at least one active DKIM signing selector, DNS CAA certificate restrictions, and redundant MX mail routing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I audit 1,000 to 50,000 B2B prospect domains automatically?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "answerType": "Answer",
+              "text": "Use the Domain WHOIS & DNS Security Grader Apify Actor via REST API, Python, or n8n at $1.50 per 1,000 domains pay-per-event to enrich prospect lists with full WHOIS/RDAP age, registrar, SPF/DMARC posture, and provider classification."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#scorecard-section">Live Audit</a>
+        <a href="#remediation-panel">DNS Fixes</a>
+        <a href="#bulk-api-section">Bulk API (50k+)</a>
+        <a href="#guides-section">Security Guides</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Actor · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Live Audit Command Center -->
+    <section class="hero-section no-print">
+      <div class="container">
+        <div class="hero-shell">
+          <div class="hero-content">
+            <span class="eyebrow">Live Browser DNS-over-HTTPS · Zero Data Stored</span>
+            <h1>Grade Any Domain’s Spoofing Risk &amp; Email Deliverability (A+–F)</h1>
+            <p class="hero-subtitle">
+              Inspect live <strong>DMARC</strong>, <strong>SPF</strong> (including RFC 7208 10-lookup count), <strong>DKIM selectors</strong>, <strong>CAA</strong>, <strong>MX routing</strong>, and <strong>RDAP</strong> directly from your browser. Export executive PDF scorecards or copy-paste exact DNS fixes.
+            </p>
+
+            <div class="scanner-box">
+              <div class="mode-tabs" role="tablist" aria-label="Audit mode">
+                <button type="button" id="tab-single" class="mode-tab active" role="tab" aria-selected="true">Single Domain Live Audit</button>
+                <button type="button" id="tab-batch" class="mode-tab" role="tab" aria-selected="false">Batch Mini-Audit (Up to 5)</button>
+              </div>
+
+              <!-- Single Domain Form -->
+              <form id="single-audit-form" class="audit-form">
+                <label class="hidden" for="domain-input">Domain to audit</label>
+                <input
+                  id="domain-input"
+                  class="domain-input"
+                  type="text"
+                  value="stripe.com"
+                  placeholder="Enter domain or URL (e.g., stripe.com or https://www.linear.app)"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                >
+                <button type="submit" id="run-single-btn" class="btn btn-primary">Run Live Audit</button>
+              </form>
+
+              <div id="single-quick-tests" class="quick-tests">
+                <span>Quick live audits:</span>
+                <button type="button" class="chip" data-domain="stripe.com">stripe.com</button>
+                <button type="button" class="chip" data-domain="vercel.com">vercel.com</button>
+                <button type="button" class="chip" data-domain="linear.app">linear.app</button>
+                <button type="button" class="chip" data-domain="resend.com">resend.com</button>
+              </div>
+
+              <!-- Batch Mini-Audit Form -->
+              <form id="batch-audit-form" class="hidden">
+                <label class="hidden" for="batch-input">Up to 5 domains separated by newlines or commas</label>
+                <textarea
+                  id="batch-input"
+                  class="batch-textarea"
+                  placeholder="Enter up to 5 domains (one per line or comma-separated):&#10;stripe.com&#10;vercel.com&#10;linear.app&#10;resend.com"
+                  spellcheck="false"
+                >stripe.com
+vercel.com
+linear.app
+resend.com</textarea>
+                <div class="batch-controls">
+                  <div class="quick-tests" style="margin-top:0;">
+                    <button type="button" id="load-batch-preset" class="chip">Load 5-Domain SaaS Benchmark</button>
+                    <span>Max 5 live domains per browser batch</span>
+                  </div>
+                  <button type="submit" id="run-batch-btn" class="btn btn-primary">Run Batch Audit (Live)</button>
+                </div>
+              </form>
+
+              <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <img src="assets/hero.png" alt="Cybersecurity shield guarding email envelopes and DNS authentication nodes" width="640" height="360">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Comparison Results -->
+    <section id="batch-results-section" class="section hidden">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Batch Mini-Audit Comparison (Live DNS)</h2>
+            <p>Click <strong>Inspect</strong> on any domain row to open its full diagnostic scorecard and copy-paste DNS fixes.</p>
+          </div>
+          <button type="button" id="download-batch-json-btn" class="btn btn-secondary btn-sm">Download Batch JSON</button>
+        </div>
+        <div class="card table-wrap">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Grade</th>
+                <th>Score</th>
+                <th>Email Provider</th>
+                <th>DMARC</th>
+                <th>SPF</th>
+                <th>DKIM</th>
+                <th>CAA</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Domain Executive Scorecard -->
+    <section id="scorecard-section" class="section">
+      <div class="container">
+        <!-- Print-Only Executive Header -->
+        <div class="print-only" id="print-exec-header">
+          <h1>Domain Security &amp; Email Authentication Executive Scorecard</h1>
+          <p id="print-exec-meta">Prepared from live DNS-over-HTTPS verification.</p>
+        </div>
+
+        <div class="card scorecard-hero" id="scorecard-summary">
+          <div class="grade-ring-wrap" aria-label="Security grade">
+            <svg class="grade-ring" width="122" height="122" viewBox="0 0 122 122">
+              <circle class="grade-ring-bg" cx="61" cy="61" r="52"></circle>
+              <circle id="grade-ring-arc" class="grade-ring-fg" cx="61" cy="61" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            </svg>
+            <div class="grade-center">
+              <span id="grade-letter" class="grade-letter">—</span>
+              <span id="grade-score" class="grade-score">-- / 100</span>
+            </div>
+          </div>
+
+          <div class="posture-meta">
+            <h2 id="audited-domain-heading">Initializing live DNS audit...</h2>
+            <div class="badge-row" id="summary-badges"></div>
+            <div class="breakdown-grid" id="breakdown-grid">
+              <div class="breakdown-item"><span>DMARC / 35</span><strong id="bd-dmarc">--</strong></div>
+              <div class="breakdown-item"><span>SPF / 25</span><strong id="bd-spf">--</strong></div>
+              <div class="breakdown-item"><span>DKIM / 20</span><strong id="bd-dkim">--</strong></div>
+              <div class="breakdown-item"><span>CAA / 10</span><strong id="bd-caa">--</strong></div>
+              <div class="breakdown-item"><span>MX / 10</span><strong id="bd-mx">--</strong></div>
+            </div>
+          </div>
+
+          <div class="export-actions no-print">
+            <button type="button" id="print-pdf-btn" class="btn btn-primary btn-sm">Print / Save PDF Scorecard</button>
+            <button type="button" id="download-json-btn" class="btn btn-secondary btn-sm">Download JSON Report</button>
+            <button type="button" id="copy-link-btn" class="btn btn-secondary btn-sm">Copy Shareable Link</button>
+          </div>
+        </div>
+
+        <!-- 5 Diagnostic Cards -->
+        <div class="diag-grid" id="diag-grid">
+          <article class="card" id="card-dmarc">
+            <div class="diag-card-head">
+              <h3>DMARC Policy (<span class="mono">_dmarc</span>)</h3>
+              <span id="pill-dmarc" class="pill">—</span>
+            </div>
+            <div class="kv-list" id="kv-dmarc"></div>
+            <div class="raw-record" id="raw-dmarc">Waiting for query...</div>
+          </article>
+
+          <article class="card" id="card-spf">
+            <div class="diag-card-head">
+              <h3>SPF Sender Policy (<span class="mono">TXT</span>)</h3>
+              <span id="pill-spf" class="pill">—</span>
+            </div>
+            <div class="kv-list" id="kv-spf"></div>
+            <div class="raw-record" id="raw-spf">Waiting for query...</div>
+          </article>
+
+          <article class="card" id="card-dkim">
+            <div class="diag-card-head">
+              <h3>DKIM Cryptographic Signing</h3>
+              <span id="pill-dkim" class="pill">—</span>
+            </div>
+            <div class="selector-matrix" id="dkim-matrix"></div>
+            <div class="raw-record" id="raw-dkim">Probing common selectors...</div>
+          </article>
+
+          <article class="card" id="card-caa">
+            <div class="diag-card-head">
+              <h3>CAA &amp; DNS Infrastructure</h3>
+              <span id="pill-caa" class="pill">—</span>
+            </div>
+            <div class="kv-list" id="kv-caa"></div>
+            <div class="raw-record" id="raw-caa">Waiting for query...</div>
+          </article>
+
+          <article class="card" id="card-mx-rdap">
+            <div class="diag-card-head">
+              <h3>MX Mail Routing &amp; RDAP</h3>
+              <span id="pill-mx" class="pill">—</span>
+            </div>
+            <div class="kv-list" id="kv-mx-rdap"></div>
+            <div class="raw-record" id="raw-mx">Waiting for query...</div>
+          </article>
+        </div>
+
+        <!-- Prioritized Findings + Copy-Paste Remediation Studio -->
+        <div class="two-col-grid">
+          <section class="card" aria-labelledby="findings-heading">
+            <div class="diag-card-head">
+              <h3 id="findings-heading">Prioritized Security Findings</h3>
+              <span id="findings-count" class="pill info">0 checks</span>
+            </div>
+            <div id="findings-list" class="findings-list"></div>
+          </section>
+
+          <section class="card" id="remediation-panel" aria-labelledby="remediation-heading">
+            <div class="diag-card-head">
+              <div>
+                <h3 id="remediation-heading">Copy-Paste DNS Remediation Records</h3>
+              </div>
+              <div class="mode-tabs" style="margin-bottom:0;" role="tablist" aria-label="Remediation strictness">
+                <button type="button" id="rem-strict-btn" class="mode-tab active">Enforced Target (-all / reject)</button>
+                <button type="button" id="rem-rollout-btn" class="mode-tab">Safe Rollout (~all / 25%)</button>
+              </div>
+            </div>
+            <p id="dkim-guidance-banner" style="font-size:0.85rem;color:var(--text-secondary);margin-top:0;"></p>
+            <div id="remediation-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- High-Intent Commercial Upsell Funnel -->
+    <section id="bulk-api-section" class="section no-print">
+      <div class="container">
+        <div class="card funnel-card">
+          <div>
+            <span class="price-badge">Pay-Per-Event · $1.50 / 1,000 Domains</span>
+            <h2 style="margin:0 0 10px;font-size:1.58rem;">Auditing 1,000 to 50,000 B2B Prospect Domains Automatically?</h2>
+            <p style="margin:0;color:var(--text-secondary);">
+              Browser DNS-over-HTTPS is engineered for live spot-checks (1–5 domains). For MSP security prospecting, cold-email deliverability pre-flight, or M&amp;A/vendor risk pipelines, run high-concurrency bulk DNS + full WHOIS/RDAP enrichment in the cloud.
+            </p>
+            <ul class="funnel-bullets">
+              <li><strong>Full WHOIS + RDAP Age &amp; Registrar</strong> without browser TLD CORS blocks or rate limits.</li>
+              <li><strong>Automated A+–F Spoofing Score &amp; ESP Detection</strong> ready for Clay, HubSpot, Salesforce, or n8n cold outreach triggers.</li>
+              <li><strong>Zero Monthly Subscription:</strong> Pay only <strong>$1.50 per 1,000 domains</strong> via Apify Pay-Per-Event.</li>
+            </ul>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">
+                Launch Bulk Actor on Apify &rarr;
+              </a>
+              <a class="btn btn-secondary" href="guides/msp-domain-audit-prospecting.html">
+                Read MSP Prospecting Playbook
+              </a>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <div class="code-tabs" role="tablist" aria-label="Bulk API code examples">
+                <button type="button" class="code-tab active" data-lang="curl">cURL</button>
+                <button type="button" class="code-tab" data-lang="python">Python</button>
+                <button type="button" class="code-tab" data-lang="n8n">n8n HTTP Node</button>
+              </div>
+              <button type="button" id="copy-api-code-btn" class="btn btn-secondary btn-sm">Copy Snippet</button>
+            </div>
+            <pre id="api-code-pre" class="code-pre"></pre>
+          </div>
+        </div>
+
+        <!-- Cross-link to Chrome Extension -->
+        <div class="card extension-banner">
+          <div>
+            <span class="eyebrow" style="margin-bottom:8px;">Companion Chrome Extension</span>
+            <h3 style="margin:0 0 6px;">Inspect Live Email Headers &amp; Phishing Risk Inside Your Inbox</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.92rem;max-width:70ch;">
+              Pair domain-level DNS posture checks with real-time per-message authentication inspection using <strong>email-dmarc-phishing-inspector</strong> from the Chrome Utility Extensions Suite.
+            </p>
+          </div>
+          <a class="btn btn-secondary" href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">
+            Explore email-dmarc-phishing-inspector &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Targeted Email Security & Deliverability Guides -->
+    <section id="guides-section" class="section no-print">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Email Security &amp; Deliverability Engineering Guides</h2>
+            <p>Actionable RFC-aligned playbooks for DMARC enforcement, SPF flattening, DKIM key rotation, TLS security, and MSP lead scoring.</p>
+          </div>
+        </div>
+        <div class="guides-grid">
+          <a class="guide-card" href="guides/dmarc-p-reject-guide.html">
+            <span class="guide-tag">DMARC Enforcement</span>
+            <h3>How to Reach DMARC p=reject Safely Without Breaking Legitimate Mail</h3>
+            <p>Step-by-step rua telemetry audit, alignment checks, and pct=25 to pct=100 rollout schedule.</p>
+          </a>
+          <a class="guide-card" href="guides/spf-10-dns-lookup-limit.html">
+            <span class="guide-tag">SPF Architecture</span>
+            <h3>Fixing the SPF 10-DNS-Lookup Limit (RFC 7208 PermError)</h3>
+            <p>Audit hidden nested includes, eliminate redundant PTR/MX lookups, and use subdomain isolation.</p>
+          </a>
+          <a class="guide-card" href="guides/dkim-selector-rotation.html">
+            <span class="guide-tag">Cryptographic Auth</span>
+            <h3>DKIM Selector Rotation: 2048-Bit Key Upgrades for Google &amp; M365</h3>
+            <p>Rotate selector1/selector2 and google._domainkey safely with zero message signature drops.</p>
+          </a>
+          <a class="guide-card" href="guides/google-yahoo-bulk-sender-2026.html">
+            <span class="guide-tag">Inbox Compliance</span>
+            <h3>Google &amp; Yahoo Bulk Sender Requirements (2026 Technical Checklist)</h3>
+            <p>Meet the 0.3% spam threshold, one-click List-Unsubscribe, and strict SPF/DKIM/DMARC alignment.</p>
+          </a>
+          <a class="guide-card" href="guides/caa-records-tls-security.html">
+            <span class="guide-tag">TLS / PKI Hardening</span>
+            <h3>DNS CAA Records Explained: Stop Rogue SSL/TLS Certificate Issuance</h3>
+            <p>Lock down certificate authorities using issue, issuewild, and real-time iodef alerts.</p>
+          </a>
+          <a class="guide-card" href="guides/cold-email-deliverability-checklist.html">
+            <span class="guide-tag">Outbound Growth</span>
+            <h3>Cold Email Infrastructure &amp; Deliverability Pre-Flight Audit</h3>
+            <p>Prevent landing in spam before launching outbound campaigns across Google Workspace &amp; M365.</p>
+          </a>
+          <a class="guide-card" href="guides/msp-domain-audit-prospecting.html">
+            <span class="guide-tag">MSP &amp; MSSP Growth</span>
+            <h3>MSP Domain Security Prospecting: Turning Missing DMARC into Pipeline</h3>
+            <p>How cybersecurity agencies scan 10,000+ SMB domains to surface high-intent compliance leads.</p>
+          </a>
+          <a class="guide-card" href="guides/bimi-svg-logo-setup.html">
+            <span class="guide-tag">Brand Trust</span>
+            <h3>BIMI &amp; SVG Tiny PS Logo Setup: Earning Verified Inbox Checkmarks</h3>
+            <p>Prerequisites for BIMI DNS records, VMC/CMC certificates, and mandatory DMARC enforcement.</p>
+          </a>
+          <a class="guide-card" href="guides/mta-sts-tls-rpt-guide.html">
+            <span class="guide-tag">Transport Security</span>
+            <h3>MTA-STS &amp; TLS-RPT Deployment Guide Against SMTP Downgrade Attacks</h3>
+            <p>Enforce authenticated TLS 1.2+ in transit between sending and receiving mail servers.</p>
+          </a>
+          <a class="guide-card" href="guides/phishing-spoofing-prevention.html">
+            <span class="guide-tag">Threat Defense</span>
+            <h3>Executive Phishing &amp; Exact-Domain Spoofing Defense Blueprint</h3>
+            <p>Close BEC gaps by pairing DMARC p=reject, SPF -all, and inbound header inspection.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <strong>Domain Security Grader</strong> · Pure Browser-Side Security Auditing via <span class="mono">dns.google</span> &amp; <span class="mono">rdap.org</span>.
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk WHOIS &amp; DNS API</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Phishing Inspector</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

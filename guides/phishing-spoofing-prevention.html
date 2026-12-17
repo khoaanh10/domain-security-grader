@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Executive Phishing &amp; Exact-Domain Spoofing Defense Blueprint — Domain Security Grader</title>
+  <meta name="description" content="Combine outbound DNS defense (DMARC p=reject, SPF -all, DKIM, CAA) with inbound message header inspection to eliminate domain spoofing.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/phishing-spoofing-prevention.html">
+  <meta property="og:title" content="Executive Phishing &amp; Exact-Domain Spoofing Defense Blueprint">
+  <meta property="og:description" content="Combine outbound DNS defense (DMARC p=reject, SPF -all, DKIM, CAA) with inbound message header inspection to eliminate domain spoofing.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/phishing-spoofing-prevention.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "Executive Phishing & Exact-Domain Spoofing Defense Blueprint",
+            "description": "Combine outbound DNS defense (DMARC p=reject, SPF -all, DKIM, CAA) with inbound message header inspection to eliminate domain spoofing.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/phishing-spoofing-prevention.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Does DMARC p=reject stop lookalike domains (typosquatting)?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. DMARC protects your exact domain and subdomains. Pair DMARC with defensive domain registrations (with v=spf1 -all + p=reject) and inbound header/lookalike inspection."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How do I quickly audit all domains owned by our subsidiaries?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Use the 5-domain Batch Mini-Audit for quick tests or automate 1,000+ subsidiary and vendor domain checks via the Apify Domain WHOIS & DNS Security Actor."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">Threat Defense</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">6 min read</span>
+      </div>
+      <h1>Executive Phishing &amp; Exact-Domain Spoofing Defense Blueprint</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Combine outbound DNS defense (DMARC p=reject, SPF -all, DKIM, CAA) with inbound message header inspection to eliminate domain spoofing.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Two Sides of Anti-Phishing: DNS Posture + Inbox Inspection</h2>
+<p>Defending a brand against spoofing requires both <strong>outbound DNS enforcement</strong> (so attackers cannot forge your domain when emailing customers, payroll teams, or partners) and <strong>inbound message verification</strong> (so employees catch lookalike domains, Reply-To hijacks, and misaligned headers inside their inbox).</p>
+<h2>Complete 4-Layer Anti-Spoofing Stack</h2>
+<ul><li><strong>Layer 1 — DMARC p=reject &amp; SPF -all:</strong> Blocks exact-domain forgery at every modern receiving gateway.</li><li><strong>Layer 2 — 2048-Bit DKIM Across All Senders:</strong> Guarantees cryptographic payload integrity even when mail traverses mailing lists or forwarders.</li><li><strong>Layer 3 — DNS CAA &amp; Parked Domain Hardening:</strong> Lock TLS issuance with CAA and publish <code>v=spf1 -all</code> + <code>v=DMARC1; p=reject;</code> on defensive/parked lookalike domains.</li><li><strong>Layer 4 — Real-Time Inbox Header Analysis:</strong> Use our companion Chrome extension <a href='https://khoaanh10.github.io/chrome-utility-extensions-suite/' target='_blank' rel='noopener noreferrer'>email-dmarc-phishing-inspector</a> to inspect Authentication-Results, Return-Path mismatches, and Reply-To anomalies inside webmail.</li></ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Does DMARC p=reject stop lookalike domains (typosquatting)?</h3><p>No. DMARC protects your exact domain and subdomains. Pair DMARC with defensive domain registrations (with v=spf1 -all + p=reject) and inbound header/lookalike inspection.</p></div>
+<div class="faq-item"><h3>How do I quickly audit all domains owned by our subsidiaries?</h3><p>Use the 5-domain Batch Mini-Audit for quick tests or automate 1,000+ subsidiary and vendor domain checks via the Apify Domain WHOIS &amp; DNS Security Actor.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

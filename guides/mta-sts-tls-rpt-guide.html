@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTA-STS &amp; TLS-RPT Deployment Guide Against SMTP Downgrade Attacks — Domain Security Grader</title>
+  <meta name="description" content="Harden email transport security with Mail Transfer Agent Strict Transport Security (MTA-STS) and SMTP TLS Reporting (TLS-RPT).">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/mta-sts-tls-rpt-guide.html">
+  <meta property="og:title" content="MTA-STS &amp; TLS-RPT Deployment Guide Against SMTP Downgrade Attacks">
+  <meta property="og:description" content="Harden email transport security with Mail Transfer Agent Strict Transport Security (MTA-STS) and SMTP TLS Reporting (TLS-RPT).">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/mta-sts-tls-rpt-guide.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "MTA-STS & TLS-RPT Deployment Guide Against SMTP Downgrade Attacks",
+            "description": "Harden email transport security with Mail Transfer Agent Strict Transport Security (MTA-STS) and SMTP TLS Reporting (TLS-RPT).",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/mta-sts-tls-rpt-guide.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Should I start MTA-STS in mode: testing before mode: enforce?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. Run mode: testing for 1\u20132 weeks and inspect _smtp._tls JSON reports to confirm every MX hostname matches your policy file before switching to enforce."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "When do I update the id= field in the _mta-sts TXT record?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Every time you modify your mta-sts.txt policy file, increment id= (for example YYYYMMDD01) so caching senders know to re-fetch the policy."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">Transport Security</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">6 min read</span>
+      </div>
+      <h1>MTA-STS &amp; TLS-RPT Deployment Guide Against SMTP Downgrade Attacks</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Harden email transport security with Mail Transfer Agent Strict Transport Security (MTA-STS) and SMTP TLS Reporting (TLS-RPT).</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Closing SMTP's Plaintext Downgrade Vulnerability</h2>
+<p>Standard SMTP opportunistic TLS (<code>STARTTLS</code>) can be stripped by an active man-in-the-middle attacker unless senders enforce certificate validation and TLS policy via <strong>MTA-STS (RFC 8461)</strong>. Pairing MTA-STS with <strong>TLS-RPT (RFC 8460)</strong> sends daily JSON diagnostics whenever a sending server hits a TLS handshake error.</p>
+<h2>3 Files &amp;amp; DNS Records Required for MTA-STS</h2>
+<ol><li><strong>Host Policy File Over HTTPS:</strong> Serve <code>https://mta-sts.yourcompany.io/.well-known/mta-sts.txt</code> with a valid TLS certificate matching your MX hosts:</li></ol><pre>version: STSv1
+mode: enforce
+mx: aspmx.l.google.com
+mx: *.aspmx.l.google.com
+max_age: 604800</pre><ol start='2'><li><strong>Publish <code>_mta-sts</code> &amp; <code>_smtp._tls</code> DNS TXT Records:</strong></li></ol><pre>_mta-sts.yourcompany.io   TXT  "v=STSv1; id=2026121701;"
+_smtp._tls.yourcompany.io TXT  "v=TLSRPTv1; rua=mailto:tls-reports@yourcompany.io;"</pre>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Should I start MTA-STS in mode: testing before mode: enforce?</h3><p>Yes. Run mode: testing for 1–2 weeks and inspect _smtp._tls JSON reports to confirm every MX hostname matches your policy file before switching to enforce.</p></div>
+<div class="faq-item"><h3>When do I update the id= field in the _mta-sts TXT record?</h3><p>Every time you modify your mta-sts.txt policy file, increment id= (for example YYYYMMDD01) so caching senders know to re-fetch the policy.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

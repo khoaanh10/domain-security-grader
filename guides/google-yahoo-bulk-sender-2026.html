@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google &amp; Yahoo Bulk Sender Requirements (2026 Technical Checklist) — Domain Security Grader</title>
+  <meta name="description" content="Technical checklist for Gmail and Yahoo sender mandates: SPF/DKIM alignment, DMARC enforcement, RFC 8058 one-click unsubscribe, and &lt;0.3% spam rate.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/google-yahoo-bulk-sender-2026.html">
+  <meta property="og:title" content="Google &amp; Yahoo Bulk Sender Requirements (2026 Technical Checklist)">
+  <meta property="og:description" content="Technical checklist for Gmail and Yahoo sender mandates: SPF/DKIM alignment, DMARC enforcement, RFC 8058 one-click unsubscribe, and &lt;0.3% spam rate.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/google-yahoo-bulk-sender-2026.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "Google & Yahoo Bulk Sender Requirements (2026 Technical Checklist)",
+            "description": "Technical checklist for Gmail and Yahoo sender mandates: SPF/DKIM alignment, DMARC enforcement, RFC 8058 one-click unsubscribe, and <0.3% spam rate.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/google-yahoo-bulk-sender-2026.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Does the 5,000/day rule reset if I split traffic across multiple subdomains?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Gmail evaluates bulk thresholds at the organizational domain level across all subdomains combined."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Are transactional password resets exempt from List-Unsubscribe?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, pure transactional emails do not require marketing unsubscribe headers, though they still require SPF, DKIM, and DMARC."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">Inbox Compliance</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">7 min read</span>
+      </div>
+      <h1>Google &amp; Yahoo Bulk Sender Requirements (2026 Technical Checklist)</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Technical checklist for Gmail and Yahoo sender mandates: SPF/DKIM alignment, DMARC enforcement, RFC 8058 one-click unsubscribe, and &lt;0.3% spam rate.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Mandatory Authentication Baseline for All Senders</h2>
+<p>Gmail and Yahoo reject or throttle mail from domains that lack valid SPF and DKIM authentication. For senders exceeding 5,000 messages per day to consumer mailboxes, <strong>both</strong> SPF and DKIM plus an active DMARC record with alignment are strictly required.</p>
+<h2>2026 Technical Compliance Checklist</h2>
+<ul><li><strong>SPF + DKIM Active:</strong> Publish valid <code>v=spf1</code> within 10 DNS lookups and 2048-bit DKIM signing aligned with the <code>From:</code> header domain.</li><li><strong>DMARC Record Present:</strong> Minimum <code>v=DMARC1; p=none;</code> with <code>rua=</code> monitoring, and strongly recommended <code>p=quarantine</code> or <code>p=reject</code> for brand safety.</li><li><strong>Valid Forward &amp; Reverse DNS (PTR/FCrDNS):</strong> Every dedicated sending IP must resolve PTR -> hostname -> matching A record.</li><li><strong>RFC 8058 One-Click Unsubscribe:</strong> Marketing/bulk traffic must include <code>List-Unsubscribe-Post: List-Unsubscribe=One-Click</code> and process opt-outs within 48 hours.</li><li><strong>Spam Rate Below 0.30%:</strong> Keep Google Postmaster user-reported spam rates under 0.10% target and strictly below the 0.30% hard ceiling.</li></ul><pre>List-Unsubscribe: &lt;https://mail.yourcompany.io/unsub/abc123&gt;
+List-Unsubscribe-Post: List-Unsubscribe=One-Click</pre>
+<h2>Test Your Domain Posture Before Your Next Campaign</h2>
+<p>Verify alignment across your root domain and sending subdomains right now in the <a href='../'>Domain Security Grader</a>.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Does the 5,000/day rule reset if I split traffic across multiple subdomains?</h3><p>No. Gmail evaluates bulk thresholds at the organizational domain level across all subdomains combined.</p></div>
+<div class="faq-item"><h3>Are transactional password resets exempt from List-Unsubscribe?</h3><p>Yes, pure transactional emails do not require marketing unsubscribe headers, though they still require SPF, DKIM, and DMARC.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

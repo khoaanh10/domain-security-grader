@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Reach DMARC p=reject Safely Without Breaking Legitimate Mail — Domain Security Grader</title>
+  <meta name="description" content="Step-by-step engineering guide to migrating from p=none to DMARC p=reject using rua telemetry, alignment checks, and pct rollout gating.">
+  <link rel="canonical" href="https://khoaanh10.github.io/domain-security-grader/guides/dmarc-p-reject-guide.html">
+  <meta property="og:title" content="How to Reach DMARC p=reject Safely Without Breaking Legitimate Mail">
+  <meta property="og:description" content="Step-by-step engineering guide to migrating from p=none to DMARC p=reject using rua telemetry, alignment checks, and pct rollout gating.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khoaanh10.github.io/domain-security-grader/guides/dmarc-p-reject-guide.html">
+  <meta property="og:image" content="https://khoaanh10.github.io/domain-security-grader/assets/hero.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "How to Reach DMARC p=reject Safely Without Breaking Legitimate Mail",
+            "description": "Step-by-step engineering guide to migrating from p=none to DMARC p=reject using rua telemetry, alignment checks, and pct rollout gating.",
+            "mainEntityOfPage": "https://khoaanh10.github.io/domain-security-grader/guides/dmarc-p-reject-guide.html",
+            "author": {
+                "@type": "Organization",
+                "name": "Domain Security Grader"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Domain Security Grader",
+                "url": "https://khoaanh10.github.io/domain-security-grader/"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17"
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Does DMARC p=reject require strict adkim=s and aspf=s alignment?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Relaxed alignment (adkim=r and aspf=r, the default) allows organizational domain matches across subdomains and prevents forwarding breakage while still blocking external spoofing."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How long should we stay on p=quarantine before p=reject?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Typically 7 to 14 days at pct=100 with zero legitimate business mail landing in spam, confirmed via rua XML reports."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What happens if a third-party SaaS tool sends without DKIM alignment?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Under p=reject, emails that fail both aligned SPF and aligned DKIM are bounced by receiving mail gateways. Configure custom DKIM CNAMEs inside that vendor before enforcing p=reject."
+                    }
+                }
+            ]
+        }
+    ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">A+</span>
+        <span>Domain Security Grader</span>
+      </a>
+      <nav class="nav-links" aria-label="Guide Navigation">
+        <a href="../">Live Grader</a>
+        <a href="../#guides-section">All 10 Guides</a>
+        <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">Email Inspector Ext</a>
+        <a class="nav-cta" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk Audit API · $1.50/1k</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-wrap">
+    <article class="article-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span class="eyebrow" style="margin-bottom:0;">DMARC Enforcement</span>
+        <span style="font-size:0.84rem;color:var(--text-secondary);">7 min read</span>
+      </div>
+      <h1>How to Reach DMARC p=reject Safely Without Breaking Legitimate Mail</h1>
+      <p style="font-size:1.04rem;color:var(--text-secondary);margin-bottom:22px;">Step-by-step engineering guide to migrating from p=none to DMARC p=reject using rua telemetry, alignment checks, and pct rollout gating.</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;">
+        <a class="btn btn-primary btn-sm" href="../">Audit Your Domain Live &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="../?domain=stripe.com">Inspect stripe.com Example</a>
+      </div>
+
+      <h2>Why p=none Leaves Your Domain Wide Open to Exact-Domain Spoofing</h2>
+<p>Publishing <code>v=DMARC1; p=none;</code> collects aggregate XML reports without blocking a single forged email. Attackers exploit <code>p=none</code> domains to impersonate finance, HR, and executive addresses in Business Email Compromise (BEC) campaigns.</p><p>By contrast, <code>p=reject</code> instructs Microsoft 365, Gmail, Yahoo, and enterprise MTAs to drop unauthenticated messages outright when both SPF and DKIM fail domain alignment.</p>
+<h2>Phased 4-Stage Rollout Schedule</h2>
+<ol><li><strong>Audit Live DNS First:</strong> Run your domain through the <a href='../'>Domain Security Grader</a> to verify existing MX hosts, SPF qualifiers, and active DKIM selectors.</li><li><strong>Deploy Monitoring (Days 1–14):</strong> Publish <code>v=DMARC1; p=none; rua=mailto:dmarc-reports@yourcompany.io; fo=1;</code> and catalog every ESP (Google Workspace, HubSpot, Zendesk, Resend, Stripe).</li><li><strong>Fix Alignment &amp; Stage Quarantine (Days 15–28):</strong> Ensure every legitimate SaaS sender signs with your domain's DKIM key (<code>d=yourcompany.io</code>) and passes custom return-path SPF alignment, then switch to <code>p=quarantine; pct=25;</code> and step up to <code>pct=100;</code>.</li><li><strong>Lock Enforcement:</strong> Publish <code>v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-reports@yourcompany.io; fo=1;</code>.</li></ol><pre>Host: _dmarc
+Type: TXT
+Value: v=DMARC1; p=reject; sp=reject; adkim=r; aspf=r; pct=100; rua=mailto:dmarc-reports@yourcompany.io; fo=1;</pre>
+<h2>Why Subdomains Need sp=reject Too</h2>
+<p>Without an explicit <code>sp=reject</code> tag, subdomains inherit <code>p=</code> in standard deployments—or remain vulnerable if you previously separated subdomain policies. Setting <code>sp=reject</code> prevents attackers from spoofing nonexistent subdomains like <code>billing.yourcompany.io</code>.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><h3>Does DMARC p=reject require strict adkim=s and aspf=s alignment?</h3><p>No. Relaxed alignment (adkim=r and aspf=r, the default) allows organizational domain matches across subdomains and prevents forwarding breakage while still blocking external spoofing.</p></div>
+<div class="faq-item"><h3>How long should we stay on p=quarantine before p=reject?</h3><p>Typically 7 to 14 days at pct=100 with zero legitimate business mail landing in spam, confirmed via rua XML reports.</p></div>
+<div class="faq-item"><h3>What happens if a third-party SaaS tool sends without DKIM alignment?</h3><p>Under p=reject, emails that fail both aligned SPF and aligned DKIM are bounced by receiving mail gateways. Configure custom DKIM CNAMEs inside that vendor before enforcing p=reject.</p></div>
+
+      <div class="card" style="margin-top:30px;background:rgba(8,34,58,0.85);border-color:var(--border-strong);">
+        <span class="price-badge">Bulk Prospect &amp; Vendor Auditing · $1.50 / 1,000 Domains</span>
+        <h3 style="margin:4px 0 8px;">Need to Audit 1,000–50,000 Domains Automatically?</h3>
+        <p style="margin:0 0 14px;font-size:0.92rem;">
+          Run live DNS, SPF, DMARC, DKIM, CAA, MX classification, and full WHOIS/RDAP age enrichment via API, Python, or n8n using our Pay-Per-Event Apify Actor—plus pair it with <a href="https://khoaanh10.github.io/chrome-utility-extensions-suite/" target="_blank" rel="noopener noreferrer">email-dmarc-phishing-inspector</a> in Chrome.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Open Apify Bulk Security Actor &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="../#guides-section">Browse All Security Guides</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Domain Security Grader</strong> · Live Browser DNS &amp; RDAP Security Audits.</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="../">Live Tool</a>
+        <a href="../sitemap.xml">Sitemap</a>
+        <a href="https://apify.com/murmuring_booth/domain-whois-dns-security" target="_blank" rel="noopener noreferrer">Bulk API</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
